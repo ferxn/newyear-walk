@@ -5,11 +5,14 @@
 ## เปิดบน GitHub Pages
 Settings → Pages → Deploy from a branch → เลือก `main` และ `/ (root)` → Save
 
-## ให้ทุกคนเห็นตัวละครของกันและกัน
-GitHub Pages เก็บข้อมูลไม่ได้ จึงต้องใช้ Firebase Realtime Database
+## ข้อความเก็บที่ไหน
+เก็บในไฟล์ `wishes.json` ของ repo นี้
 
-1. สร้างโปรเจกต์ที่ https://console.firebase.google.com แล้วสร้าง Realtime Database
-2. ในแท็บ Rules วางเนื้อหาจาก `database.rules.json` แล้วกด Publish
-3. คัดลอก URL ของฐานข้อมูลไปใส่ใน `config.js`
+1. กดส่งในเว็บ แล้วกด "ให้ทุกคนเห็นด้วย" จะเปิดหน้า issue ของ GitHub ที่กรอกไว้ให้แล้ว
+2. ล็อกอิน GitHub แล้วกด Create
+3. GitHub Actions เขียนลง `wishes.json` และปิด issue ให้เอง เว็บอ่านไฟล์นี้ (อาจช้าราว 5 นาทีเพราะแคช)
 
-ชื่อและคำอธิษฐานทุกคนเปิดอ่านได้ และไม่มีตัวกรองคำหยาบ ลบข้อความได้จากหน้า Data ใน Firebase (ใต้ `wishes`)
+ลบข้อความ: แก้ `wishes.json` แล้วลบบรรทัดนั้น ข้อความเดิมยังอยู่ใน issue ที่ปิดแล้วและในประวัติของไฟล์
+repo ต้องเป็น Public ข้อความและชื่อบัญชี GitHub ของคนส่งจะเห็นเป็นสาธารณะ
+
+ถ้าอยากให้ส่งได้โดยไม่ต้องล็อกอิน ให้สร้าง Firebase Realtime Database วางกฎจาก `database.rules.json` แล้วใส่ URL ใน `config.js`

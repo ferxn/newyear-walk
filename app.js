@@ -98,9 +98,14 @@ $('form').onsubmit=async e=>{e.preventDefault();const n=$('name').value.trim(),w
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),v={n,w,o:encode(look)};$('send').disabled=true;$('send').textContent='กำลังส่ง…';mine.add(id);
   try{if(db){const r=await fetch(`${db}/wishes/${id}.json`,{method:'PUT',body:JSON.stringify({...v,t:{'.sv':'timestamp'}})});if(!r.ok)throw 0}
     else save('local',[...load('local',[]),[id,v]].slice(-60));
-    save('mine',[...mine].slice(-60));$('wish').value='';keep();document.activeElement?.blur();show(false);add(id,v,true);$('note').textContent=db?'ลงมาเดินแล้ว!':'ลงมาเดินแล้ว! ตอนนี้เห็นเฉพาะในเครื่องนี้'}
+    save('mine',[...mine].slice(-60));$('wish').value='';keep();document.activeElement?.blur();show(false);add(id,v,true);if(db)$('note').textContent='ลงมาเดินแล้ว!';else share(id,v)}
   catch{if(!wishes.has(id))mine.delete(id);$('err').textContent='ส่งไม่สำเร็จ ลองกดอีกครั้งนะ'}
   $('send').disabled=false;$('send').textContent='ส่งลงไปเดิน'};
+// เปิดหน้า GitHub ที่กรอกไว้ให้แล้ว พอกด Create ระบบจะเขียนลง wishes.json เอง
+function share(id,v){const a=document.createElement('a'),q=new URLSearchParams({title:'[wish] '+v.n,body:'กดปุ่ม Create ด้านล่างได้เลย ไม่ต้องแก้อะไร\n\n```\n'+JSON.stringify({id,...v})+'\n```'});
+  a.href=`https://github.com/${REPO}/issues/new?${q}`;a.target='_blank';a.rel='noopener';a.textContent='ให้ทุกคนเห็นด้วย';const s=document.createElement('span');s.textContent='ตอนนี้เห็นแค่คุณ กดแล้วล็อกอิน GitHub เพื่อบันทึก';$('note').replaceChildren(a,s)}
+async function pull(){for(const u of[`https://raw.githubusercontent.com/${REPO}/main/wishes.json`,'wishes.json'])try{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const l=await r.json();for(const v of l.slice(-100))if(v&&typeof v.id=='string')add(v.id,v,pulled);pulled=true;return}catch{}}
+let pulled=false;
 function listen(){let first=true;const es=new EventSource(`${db}/wishes.json?orderBy=%22$key%22&limitToLast=100`);
   const on=e=>{const{path,data}=JSON.parse(e.data),id=path.slice(1);if(!id){for(const k of Object.keys(data||{}).sort())data[k]?add(k,data[k],!first):gone(k);first=false}else if(!id.includes('/'))data?add(id,data,true):gone(id)};
   es.addEventListener('put',on);es.addEventListener('patch',on)}
@@ -109,6 +114,7 @@ $('shut').onclick=()=>$('wall').close();
 cv.addEventListener('pointerdown',e=>{const x=e.clientX/S,y=e.clientY/S,w=[...walkers].reverse().find(w=>Math.abs(w.x-x)<11&&y<w.y+2&&y>w.y-42);if(w){talk=w;talkAt=performance.now()/1000+6}else if(y<Y)launch(x,y)});
 
 size();preview();closet();if(db)listen();else for(const[k,v]of load('local',[]))add(k,v,false);
+if(!db){pull();setInterval(()=>document.hidden||pull(),60000)}
 for(const e of['resize','orientationchange','pageshow'])addEventListener(e,()=>{size();setTimeout(size,300)});addEventListener('focusout',()=>setTimeout(size,300));
 document.fonts?.load('600 24px Kanit','ปีใหม่').then(()=>{title();layout()}).catch(()=>{});
 requestAnimationFrame(draw);
